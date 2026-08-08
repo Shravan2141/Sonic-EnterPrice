@@ -10,7 +10,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { CartDrawer } from '@/components/CartDrawer';
 import { WishlistDrawer } from '@/components/WishlistDrawer';
 import { CheckoutModal } from '@/components/CheckoutModal';
-import { MOCK_BRANDS } from '@/lib/db/firestore';
+import { MOCK_BRANDS } from '@/lib/db/constants';
 import { ArrowLeft, Layers, Search, Building2, SlidersHorizontal, X, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 

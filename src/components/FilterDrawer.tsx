@@ -4,7 +4,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SlidersHorizontal, X, RotateCcw, ShieldCheck, Check, Building2 } from 'lucide-react';
 import { Category } from '@/types';
-import { MOCK_BRANDS } from '@/lib/db/firestore';
+import { MOCK_BRANDS } from '@/lib/db/constants';
 
 interface FilterDrawerProps {
   isOpen: boolean;

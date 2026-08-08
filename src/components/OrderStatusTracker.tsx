@@ -4,7 +4,12 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle2, Clock, Truck, PackageCheck, AlertCircle } from 'lucide-react';
 import { LiveOrderStatus } from '@/types';
-import { getLiveOrderStatus } from '@/lib/db/firestore';
+
+async function fetchOrderStatusFromApi(orderId: string): Promise<LiveOrderStatus> {
+  const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`);
+  if (!res.ok) throw new Error('Failed to fetch order status');
+  return res.json();
+}
 
 interface OrderStatusTrackerProps {
   orderId?: string;
@@ -21,7 +26,7 @@ export function OrderStatusTracker({ orderId, orderStatus: initialStatus }: Orde
       setLoading(false);
     } else if (orderId) {
       setLoading(true);
-      getLiveOrderStatus(orderId).then((status) => {
+      fetchOrderStatusFromApi(orderId).then((status) => {
         setOrderStatus(status);
         setLoading(false);
       });

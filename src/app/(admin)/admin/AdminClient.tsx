@@ -43,7 +43,7 @@ import {
 import { CloudinaryImage } from '@/components/CloudinaryImage';
 import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { CarouselSlide, DEFAULT_CAROUSEL_SLIDES } from '@/components/HeroCarousel';
-import { MOCK_BRANDS, BrandItem } from '@/lib/db/firestore';
+import { MOCK_BRANDS, BrandItem } from '@/lib/db/constants';
 import { getStoredUserSession, saveUserSession, UserSession, ADMIN_EMAIL, isAuthorizedAdmin } from '@/lib/auth/auth-session';
 import { signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '@/lib/firebase/client';

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { MOCK_BRANDS, BrandItem, MOCK_PRODUCTS } from '@/lib/db/firestore';
+import { MOCK_BRANDS, BrandItem, MOCK_PRODUCTS } from '@/lib/db/constants';
 import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { Product } from '@/types';
 import {

@@ -15,7 +15,7 @@ import { CheckoutModal } from '@/components/CheckoutModal';
 import { formatCurrency } from '@/lib/utils';
 import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { addToCartStorage } from '@/lib/cart/indexeddb-cart';
-import { MOCK_REVIEWS } from '@/lib/db/firestore';
+import { MOCK_REVIEWS } from '@/lib/db/constants';
 import {
   Star,
   ShoppingBag,

@@ -1,15 +1,10 @@
 import 'server-only';
 import { adminDb } from '@/lib/firebase/admin';
-import { Product, Category, LiveOrderStatus, ProductReview } from '@/types';
+import { Product, Category, LiveOrderStatus } from '@/types';
 import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
-export interface BrandItem {
-  id: string;
-  name: string;
-  slug: string;
-  logo: string;
-  description: string;
-}
+export type { BrandItem } from '@/lib/db/constants';
+export { MOCK_BRANDS, MOCK_PRODUCTS, MOCK_CATEGORIES, MOCK_REVIEWS } from '@/lib/db/constants';
 
 /* ─── Collections ────────────────────────────────────────── */
 const PRODUCTS_COL = 'products';
@@ -123,14 +118,6 @@ export async function upsertCategory(cat: Category): Promise<Category> {
 export async function deleteCategory(id: string): Promise<void> {
   await adminDb.collection(CATEGORIES_COL).doc(id).delete();
 }
-
-/* ─── Brands (still in-memory; not yet a Firestore collection) ── */
-export const MOCK_BRANDS: BrandItem[] = [];
-
-/* ─── Legacy exports (kept for compatibility with existing imports) ── */
-export const MOCK_PRODUCTS: Product[] = [];
-export const MOCK_CATEGORIES: Category[] = [];
-export const MOCK_REVIEWS: ProductReview[] = [];
 
 /* ─── Live Order Status (Firestore-backed) ───────────────── */
 export async function getLiveOrderStatus(orderId: string): Promise<LiveOrderStatus> {

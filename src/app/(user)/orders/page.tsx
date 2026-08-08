@@ -8,8 +8,13 @@ import { AmbientBackground } from '@/components/AmbientBackground';
 import { OrderStatusTracker } from '@/components/OrderStatusTracker';
 import { CartDrawer } from '@/components/CartDrawer';
 import { Search, ArrowLeft, ShieldCheck, RefreshCw, Package } from 'lucide-react';
-import { getLiveOrderStatus } from '@/lib/db/firestore';
 import { LiveOrderStatus } from '@/types';
+
+async function fetchOrderStatusFromApi(orderId: string): Promise<LiveOrderStatus> {
+  const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/status`);
+  if (!res.ok) throw new Error('Failed to fetch order status');
+  return res.json();
+}
 
 export default function UserOrdersPage() {
   const [orderIdInput, setOrderIdInput] = useState('');
@@ -21,7 +26,7 @@ export default function UserOrdersPage() {
     if (!id.trim()) return;
     setLoading(true);
     try {
-      const status = await getLiveOrderStatus(id);
+      const status = await fetchOrderStatusFromApi(id);
       setActiveOrder(status);
     } catch (e) {
       console.error(e);
