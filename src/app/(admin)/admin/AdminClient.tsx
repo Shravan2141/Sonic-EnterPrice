@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Product, FinancialOrder, Coupon, LiveOrderStatus } from '@/types';
+import { Product, FinancialOrder, Coupon, LiveOrderStatus, Category } from '@/types';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AmbientBackground } from '@/components/AmbientBackground';
@@ -182,7 +182,18 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [orders] = useState<FinancialOrder[]>(initialOrders);
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
-  const [categories, setCategories] = useState(DEFAULT_CATEGORIES);
+  const [categories, setCategories] = useState<Category[]>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sonic_categories');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch {}
+      }
+    }
+    return [];
+  });
   const [activeTab, setActiveTab] = useState<TabId>('analytics');
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -425,6 +436,8 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   /* New category */
   const [newCategoryName, setNewCategoryName] = useState('');
   const [newCategorySlug, setNewCategorySlug] = useState('');
+  const [newCategoryDesc, setNewCategoryDesc] = useState('');
+  const [newCategoryImg, setNewCategoryImg] = useState('');
 
   /* New coupon form */
   const EMPTY_COUPON = { code: '', discountType: 'percentage' as 'percentage' | 'fixed', discountValue: 10, minOrderValue: 500 };
@@ -668,15 +681,35 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
 
   const handleAddCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCategoryName || !newCategorySlug) return;
-    setCategories([...categories, { name: newCategoryName, slug: newCategorySlug }]);
+    if (!newCategoryName.trim() || !newCategorySlug.trim()) return;
+
+    const slug = newCategorySlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const newCat: Category = {
+      id: `cat-${Date.now()}`,
+      name: newCategoryName.trim(),
+      slug,
+      description: newCategoryDesc.trim() || `${newCategoryName.trim()} security & hardware division.`,
+      imageUrl: newCategoryImg.trim() || getOptimizedImageUrl(`categories/${slug}.jpg`),
+      itemCount: 0,
+    };
+
+    const updated = [newCat, ...categories];
+    setCategories(updated);
+    localStorage.setItem('sonic_categories', JSON.stringify(updated));
+    window.dispatchEvent(new Event('ecom-categories-update'));
+
     setNewCategoryName('');
     setNewCategorySlug('');
-    showToast('Category added!');
+    setNewCategoryDesc('');
+    setNewCategoryImg('');
+    showToast(`Category "${newCat.name}" added with custom image!`);
   };
 
   const handleDeleteCategory = (slug: string) => {
-    setCategories(categories.filter((c) => c.slug !== slug));
+    const updated = categories.filter((c) => c.slug !== slug);
+    setCategories(updated);
+    localStorage.setItem('sonic_categories', JSON.stringify(updated));
+    window.dispatchEvent(new Event('ecom-categories-update'));
     showToast('Category removed.');
   };
 
@@ -1085,19 +1118,29 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
               {/* Add Category */}
               <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
                 <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-red-500" /> Add Category
+                  <Plus className="w-4 h-4 text-red-500" /> Add Top Hardware Category
                 </h3>
                 <form onSubmit={handleAddCategory} className="space-y-3">
                   <div>
                     <label className={lbl}>Category Name *</label>
-                    <input required type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder="e.g. Bullet Cameras" className={inp} />
+                    <input required type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder="e.g. 4K CCTV Cameras" className={inp} />
                   </div>
                   <div>
                     <label className={lbl}>URL Slug *</label>
-                    <input required type="text" value={newCategorySlug} onChange={(e) => setNewCategorySlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="e.g. bullet-cameras" className={inp} />
+                    <input required type="text" value={newCategorySlug} onChange={(e) => setNewCategorySlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="e.g. cctv-cameras" className={inp} />
                   </div>
-                  <button type="submit" className="flex items-center gap-2 px-5 py-2.5 rounded-xl glass-button text-xs font-bold">
-                    <Plus className="w-3.5 h-3.5" /> Add Category
+                  <div>
+                    <label className={lbl}>Category Description</label>
+                    <input type="text" value={newCategoryDesc} onChange={(e) => setNewCategoryDesc(e.target.value)} placeholder="e.g. High-definition 4K IP security cameras and DVR kits." className={inp} />
+                  </div>
+                  <ImageUploadField
+                    label="Category Display Image"
+                    value={newCategoryImg}
+                    onChange={(v) => setNewCategoryImg(v)}
+                    onUpload={uploadImage}
+                  />
+                  <button type="submit" className="w-full flex items-center justify-center gap-2 py-3 rounded-xl glass-button text-xs font-bold shadow-lg shadow-red-600/30">
+                    <Plus className="w-4 h-4" /> Publish Hardware Category
                   </button>
                 </form>
               </div>
@@ -1105,26 +1148,48 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
               {/* Category List */}
               <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-3">
                 <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                  <FolderOpen className="w-4 h-4 text-red-400" /> All Categories ({categories.length})
+                  <FolderOpen className="w-4 h-4 text-red-400" /> Active Top Categories ({categories.length})
                 </h3>
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {categories.map((cat) => {
                     const count = products.filter((p) => p.categorySlug === cat.slug).length;
                     return (
-                      <div key={cat.slug} className="flex items-center justify-between p-3 rounded-xl bg-zinc-950/60 border border-zinc-800">
-                        <div>
-                          <p className="text-xs font-bold text-zinc-200">{cat.name}</p>
-                          <p className="text-[10px] text-zinc-500 font-mono">/{cat.slug} • {count} products</p>
+                      <div key={cat.slug} className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800 gap-3 group">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-12 h-12 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0">
+                            {cat.imageUrl ? (
+                              <img src={cat.imageUrl} alt={cat.name} className="w-full h-full object-cover" />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-zinc-600 text-xs font-bold">
+                                {cat.name.substring(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-zinc-200 truncate">{cat.name}</p>
+                            <p className="text-[10px] text-zinc-400 truncate">{cat.description || `/${cat.slug}`}</p>
+                            <span className="inline-block mt-1 text-[9px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
+                              {count} Products Linked
+                            </span>
+                          </div>
                         </div>
                         <button
                           onClick={() => handleDeleteCategory(cat.slug)}
-                          className="p-1.5 rounded-lg hover:bg-red-950 hover:text-red-400 text-zinc-600 transition-colors"
+                          className="p-2 rounded-lg hover:bg-red-950 hover:text-red-400 text-zinc-500 transition-colors shrink-0"
+                          title="Delete Category"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     );
                   })}
+
+                  {categories.length === 0 && (
+                    <div className="text-center py-10 text-zinc-500 text-xs">
+                      <FolderOpen className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                      No top categories added yet. Add a category above.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -99,28 +99,32 @@ export async function getLiveOrderStatus(orderId: string): Promise<LiveOrderStat
 
   return {
     orderId,
+    customerName: 'Valued Customer',
+    customerEmail: 'customer@sonicenterprise.com',
     status: 'PROCESSING',
-    step: 2,
-    etaMinutes: 24,
-    liveLocation: {
-      lat: 12.9716,
-      lng: 77.5946,
-      description: 'Sonic Express Fulfillment Center Hub',
-    },
+    currentStep: 2,
+    trackingNumber: `SONIC-EXPRESS-${orderId.substring(0, 8).toUpperCase()}`,
+    estimatedDelivery: new Date(Date.now() + 86400000 * 2).toLocaleDateString(),
     updatedAt: new Date().toISOString(),
+    timeline: [
+      { title: 'Order Confirmed', description: 'Payment verified via Razorpay', timestamp: 'Just now', completed: true },
+      { title: 'Processing Order', description: 'Item reserved in warehouse', timestamp: 'In progress', completed: true },
+      { title: 'Out for Delivery', description: 'Sonic Express delivery partner', timestamp: 'Pending', completed: false },
+      { title: 'Delivered', description: 'Doorstep arrival', timestamp: 'Pending', completed: false },
+    ],
   };
 }
 
 export async function updateLiveOrderStatus(
   orderId: string,
   status: LiveOrderStatus['status'],
-  step: number
+  currentStep: number
 ): Promise<LiveOrderStatus> {
   const current = await getLiveOrderStatus(orderId);
   const updated: LiveOrderStatus = {
     ...current,
     status,
-    step,
+    currentStep,
     updatedAt: new Date().toISOString(),
   };
   LIVE_ORDERS_CACHE[orderId] = updated;

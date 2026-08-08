@@ -42,6 +42,20 @@ export function UserPortalDrawer({
 }: UserPortalDrawerProps) {
   const [activeTab, setActiveTab] = useState<'profile' | 'orders' | 'addresses'>('profile');
 
+  // Recent order history for signed-in user (Called top-level unconditionally)
+  const userOrders = React.useMemo(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sonic_user_orders');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch {}
+      }
+    }
+    return [];
+  }, []);
+
   if (!user) return null;
 
   const handleSignOut = () => {
@@ -58,21 +72,6 @@ export function UserPortalDrawer({
       alert(`Admin access is strictly restricted to ${ADMIN_EMAIL}`);
     }
   };
-
-
-  // Recent order history for signed-in user
-  const userOrders = React.useMemo(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sonic_user_orders');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        } catch {}
-      }
-    }
-    return [];
-  }, []);
 
   return (
     <AnimatePresence>

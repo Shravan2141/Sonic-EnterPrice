@@ -37,7 +37,6 @@ export default function HardwareDivisionsClient({
   // Extract all registered brands across database and catalog
   const allBrands = useMemo(() => {
     const fromProducts = initialProducts.map((p) => p.brand).filter(Boolean) as string[];
-    const fromMock = MOCK_BRANDS.map((b) => b.name);
     let fromStorage: string[] = [];
     if (typeof window !== 'undefined') {
       const stored = localStorage.getItem('sonic_brands');
@@ -50,7 +49,7 @@ export default function HardwareDivisionsClient({
         } catch { }
       }
     }
-    return Array.from(new Set([...fromMock, ...fromStorage, ...fromProducts])).filter(Boolean);
+    return Array.from(new Set([...fromStorage, ...fromProducts])).filter(Boolean);
   }, [initialProducts]);
 
   // Filter products based on active division filters

@@ -129,6 +129,10 @@ export function BrandGrid({ products = MOCK_PRODUCTS, selectedBrand = 'all', onS
       .slice(0, 6);
   }, [brandsList, products]);
 
+  if (top6Brands.length === 0) {
+    return null;
+  }
+
   return (
     <section className="space-y-6 pt-2">
       {/* Section Header */}

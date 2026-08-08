@@ -12,8 +12,36 @@ interface CategoryGridProps {
   onSelectCategory: (slug: string) => void;
 }
 
-export function CategoryGrid({ categories, selectedCategory, onSelectCategory }: CategoryGridProps) {
-  const displayCategories = categories.slice(0, 5);
+export function CategoryGrid({ categories: initialCategories, selectedCategory, onSelectCategory }: CategoryGridProps) {
+  const [activeCategories, setActiveCategories] = React.useState<Category[]>(initialCategories);
+
+  React.useEffect(() => {
+    const loadCategories = () => {
+      if (typeof window !== 'undefined') {
+        const stored = localStorage.getItem('sonic_categories');
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              setActiveCategories(parsed);
+              return;
+            }
+          } catch {}
+        }
+      }
+      setActiveCategories(initialCategories);
+    };
+
+    loadCategories();
+    window.addEventListener('ecom-categories-update', loadCategories);
+    return () => window.removeEventListener('ecom-categories-update', loadCategories);
+  }, [initialCategories]);
+
+  const displayCategories = activeCategories.slice(0, 5);
+
+  if (displayCategories.length === 0) {
+    return null;
+  }
 
   const handleClick = (slug: string) => {
     onSelectCategory(slug);
