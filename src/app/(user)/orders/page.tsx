@@ -12,12 +12,13 @@ import { getLiveOrderStatus } from '@/lib/db/firestore';
 import { LiveOrderStatus } from '@/types';
 
 export default function UserOrdersPage() {
-  const [orderIdInput, setOrderIdInput] = useState('order_rzp_mock_894201');
+  const [orderIdInput, setOrderIdInput] = useState('');
   const [activeOrder, setActiveOrder] = useState<LiveOrderStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
 
   const fetchOrderStatus = async (id: string) => {
+    if (!id.trim()) return;
     setLoading(true);
     try {
       const status = await getLiveOrderStatus(id);
@@ -30,7 +31,9 @@ export default function UserOrdersPage() {
   };
 
   useEffect(() => {
-    fetchOrderStatus(orderIdInput);
+    if (orderIdInput.trim()) {
+      fetchOrderStatus(orderIdInput);
+    }
   }, []);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -52,9 +55,9 @@ export default function UserOrdersPage() {
           <div>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-0.5 text-[10px] font-bold uppercase rounded-full bg-red-950 text-red-400 border border-red-500/30">
-                Customer Care
+                Customer Support
               </span>
-              <span className="text-xs text-zinc-400 font-medium">Real-Time Delivery Listener</span>
+              <span className="text-xs text-zinc-400 font-medium">Real-Time Delivery Tracking</span>
             </div>
             <h1 className="text-3xl font-black text-foreground mt-1">Order Delivery Tracker</h1>
           </div>
@@ -79,7 +82,7 @@ export default function UserOrdersPage() {
                 required
                 value={orderIdInput}
                 onChange={(e) => setOrderIdInput(e.target.value)}
-                placeholder="e.g. order_rzp_mock_894201"
+                placeholder="e.g. ORD-894201"
                 className="w-full glass-input pl-10 pr-4 py-2.5 rounded-xl font-mono text-xs"
               />
             </div>
@@ -114,10 +117,11 @@ export default function UserOrdersPage() {
         ) : (
           <div className="glass-card p-8 border border-white/10 text-center text-zinc-400 space-y-2">
             <p className="text-sm font-semibold">No order record loaded.</p>
-            <p className="text-xs">Enter your Razorpay Order ID above to stream live delivery updates.</p>
+            <p className="text-xs">Enter your Sonic Order ID above to stream live delivery updates.</p>
           </div>
         )}
       </main>
+
 
       <CartDrawer
         isOpen={cartDrawerOpen}

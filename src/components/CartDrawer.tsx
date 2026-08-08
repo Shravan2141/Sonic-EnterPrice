@@ -7,6 +7,7 @@ import { CartItem, Coupon } from '@/types';
 import { getCartFromStorage, updateCartItemQuantity, removeFromCartStorage } from '@/lib/cart/indexeddb-cart';
 import { formatCurrency } from '@/lib/utils';
 import { CloudinaryImage } from './CloudinaryImage';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -135,7 +136,7 @@ export function CartDrawer({ isOpen, onClose, onProceedToCheckout }: CartDrawerP
                 cartItems.map(({ product, quantity }) => {
                   const image = product.images?.[0] || {
                     r2Key: 'placeholder.jpg',
-                    cloudinaryUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400',
+                    cloudinaryUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
                     alt: product.name,
                   };
 

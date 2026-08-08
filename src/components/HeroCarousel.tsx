@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 export interface CarouselSlide {
   id: string;
@@ -31,7 +32,7 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
     primaryCtaLink: '#catalog',
     secondaryCtaText: '3-Year Warranty',
     secondaryCtaLink: '#catalog',
-    imageUrl: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=1200&auto=format&fit=crop&q=80',
+    imageUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
     stats: [
       { label: 'Resolution', value: '4K 8MP' },
       { label: 'Night Vision', value: 'Full Color' },
@@ -49,7 +50,7 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
     primaryCtaLink: '#catalog',
     secondaryCtaText: 'Get Bulk Quote',
     secondaryCtaLink: '#catalog',
-    imageUrl: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?w=1200&auto=format&fit=crop&q=80',
+    imageUrl: getOptimizedImageUrl('products/industrial-scale-1.jpg'),
     stats: [
       { label: 'Capacity', value: '500 KG' },
       { label: 'Battery Run', value: '48 Hours' },
@@ -67,7 +68,7 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
     primaryCtaLink: '#catalog',
     secondaryCtaText: 'Siren Alarm',
     secondaryCtaLink: '#catalog',
-    imageUrl: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=1200&auto=format&fit=crop&q=80',
+    imageUrl: getOptimizedImageUrl('products/ptz-dome-1.jpg'),
     stats: [
       { label: 'Pan / Tilt', value: '355° / 90°' },
       { label: 'Resolution', value: '5MP HD' },
@@ -85,7 +86,7 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
     primaryCtaLink: '#catalog',
     secondaryCtaText: 'PLU Memory',
     secondaryCtaLink: '#catalog',
-    imageUrl: 'https://images.unsplash.com/photo-1556742049-0a67daf4005a?w=1200&auto=format&fit=crop&q=80',
+    imageUrl: getOptimizedImageUrl('products/retail-scale-1.jpg'),
     stats: [
       { label: 'Capacity', value: '35 KG' },
       { label: 'PLU Memory', value: '10,000' },
@@ -98,16 +99,16 @@ export const DEFAULT_CAROUSEL_SLIDES: CarouselSlide[] = [
     badgeColor: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/30',
     title: 'Touchless AI Face & Fingerprint',
     highlightText: 'Smart Attendance Lock Terminal',
-    description: 'Instant 0.2s facial recognition & optical fingerprint door access control system with cloud attendance reporting, battery backup, and mobile app unlock.',
-    primaryCtaText: 'Shop Biometric Systems',
+    description: 'Enterprise time attendance & door access control system with 0.2s facial recognition, fingerprint scanner, and free software.',
+    primaryCtaText: 'Explore Biometrics',
     primaryCtaLink: '#catalog',
-    secondaryCtaText: 'Free Setup',
+    secondaryCtaText: 'Door Access',
     secondaryCtaLink: '#catalog',
-    imageUrl: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&auto=format&fit=crop&q=80',
+    imageUrl: getOptimizedImageUrl('products/biometric-1.jpg'),
     stats: [
-      { label: 'Speed', value: '<0.2s' },
-      { label: 'Storage', value: '5,000 Faces' },
-      { label: 'Security', value: 'AES 256' },
+      { label: 'Face Speed', value: '< 0.2s' },
+      { label: 'Capacity', value: '3,000 Faces' },
+      { label: 'Door Lock', value: 'Relay Built-in' },
     ],
   },
 ];

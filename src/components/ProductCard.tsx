@@ -10,6 +10,7 @@ import { formatCurrency } from '@/lib/utils';
 import { addToCartStorage } from '@/lib/cart/indexeddb-cart';
 import { WishlistButton } from './WishlistButton';
 import { ImageMagnifierLightbox } from './ImageMagnifierLightbox';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 interface ProductCardProps {
   product: Product;
@@ -24,8 +25,7 @@ export function ProductCard({ product, onOpenCart }: ProductCardProps) {
 
   const primaryImage = product.images?.[0] || {
     r2Key: 'products/placeholder.jpg',
-    cloudinaryUrl:
-      'https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=800&auto=format&fit=crop&q=80',
+    cloudinaryUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
     alt: product.name,
   };
 

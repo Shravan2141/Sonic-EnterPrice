@@ -32,7 +32,7 @@ export default function OrdersClient({ initialOrders }: OrdersClientProps) {
           </div>
 
           <span className="text-xs font-mono text-emerald-400 flex items-center gap-1">
-            <ShieldCheck className="w-4 h-4" /> Supabase PgBouncer Ledger
+            <ShieldCheck className="w-4 h-4" /> Encrypted Order Record
           </span>
         </div>
 

@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   try {
     const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
 
-    // Rate limit check
+    // Rate limit check (5 attempts per minute)
     const rateLimit = await rateLimitGuard(`checkout_${ip}`, 5, 60);
     if (!rateLimit.allowed) {
       return NextResponse.json(
@@ -17,20 +17,32 @@ export async function POST(req: Request) {
 
     const { items, totalAmount, couponCode, customerDetails } = await req.json();
 
-    if (!items || !Array.isArray(items) || items.length === 0 || !totalAmount) {
+    if (
+      !items ||
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      totalAmount === undefined ||
+      totalAmount === null ||
+      typeof totalAmount !== 'number' ||
+      totalAmount < 0
+    ) {
       return NextResponse.json({ error: 'Cart is empty or invalid order parameters.' }, { status: 400 });
     }
 
-    // Atomic Stock Reservation for each item in cart
+    // Atomic Stock Reservation for each item in cart via Upstash Redis
     for (const item of items) {
-      const reservation = await reserveStockAtomic(item.product.id, item.quantity);
-      if (!reservation.success) {
-        return NextResponse.json(
-          {
-            error: `Stock allocation failed for ${item.product.name}. Insufficient stock.`,
-          },
-          { status: 409 }
-        );
+      const productId = item.product?.id || item.id;
+      const quantity = item.quantity || 1;
+      if (productId) {
+        const reservation = await reserveStockAtomic(productId, quantity);
+        if (!reservation.success) {
+          return NextResponse.json(
+            {
+              error: `Stock allocation failed for ${item.product?.name || 'selected item'}. Insufficient stock.`,
+            },
+            { status: 409 }
+          );
+        }
       }
     }
 
@@ -60,3 +72,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Failed to initiate order payment session.' }, { status: 500 });
   }
 }
+

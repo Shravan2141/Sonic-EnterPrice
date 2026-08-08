@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { recordCompletedOrder } from '@/lib/db/supabase';
 import { updateLiveOrderStatus } from '@/lib/db/firestore';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 export async function POST(req: Request) {
   try {
@@ -30,11 +31,11 @@ export async function POST(req: Request) {
       items: [
         {
           productId: 'prod-001',
-          productName: 'Aether Pro Wireless ANC Headphones',
-          unitPrice: 18999,
+          productName: 'Sonic Vision 4K Ultra HD IP Bullet CCTV Camera',
+          unitPrice: 4999,
           quantity: 1,
-          totalPrice: 18999,
-          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80',
+          totalPrice: 4999,
+          image: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
         },
       ],
       subtotal: 18999,

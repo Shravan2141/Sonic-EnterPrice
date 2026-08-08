@@ -13,6 +13,14 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        <meta name="google-adsense-account" content="ca-pub-4345035291972827" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(typeof window!=='undefined'){window.__name=window.__name||function(f){return f;};}`,
+          }}
+        />
+      </head>
       <body className={`${inter.className} min-h-screen flex flex-col antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-zinc-950`}>
         <ThemeProvider attribute={['data-theme', 'class']} defaultTheme="dark" enableSystem>
           {children}
@@ -21,3 +29,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

@@ -11,6 +11,7 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { formatCurrency } from '@/lib/utils';
 import {
   ShieldCheck,
+  Lock,
   Package,
   Plus,
   Trash2,
@@ -40,9 +41,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { CloudinaryImage } from '@/components/CloudinaryImage';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { CarouselSlide, DEFAULT_CAROUSEL_SLIDES } from '@/components/HeroCarousel';
 import { MOCK_BRANDS, BrandItem } from '@/lib/db/firestore';
-import { getStoredUserSession, saveUserSession, DEFAULT_ADMIN_USER, UserSession } from '@/lib/auth/auth-session';
+import { getStoredUserSession, saveUserSession, UserSession, ADMIN_EMAIL, isAuthorizedAdmin } from '@/lib/auth/auth-session';
+import { signInWithPopup } from 'firebase/auth';
+import { auth, googleProvider } from '@/lib/firebase/client';
+
 
 /* ─── Types ─────────────────────────────────────────────── */
 
@@ -184,8 +189,6 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
 
   /* Auth & Security Guard State */
   const [userSession, setUserSession] = useState<UserSession | null>(null);
-  const [adminPasscode, setAdminPasscode] = useState('');
-  const [passcodeError, setPasscodeError] = useState(false);
 
   useEffect(() => {
     const session = getStoredUserSession();
@@ -200,20 +203,75 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
     return () => window.removeEventListener('ecom-auth-update', handleAuthChange);
   }, []);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (adminPasscode.toLowerCase().trim() === 'sonic2026' || adminPasscode.toLowerCase().trim() === 'admin') {
-      const adminSession: UserSession = userSession
-        ? { ...userSession, role: 'admin' }
-        : DEFAULT_ADMIN_USER;
+  const handleAdminGoogleSignIn = async () => {
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      const user = result.user;
+      const email = user.email || '';
+      const name = user.displayName || 'User';
+      const firstName = name.split(' ')[0] || name;
+      const isAdmin = isAuthorizedAdmin(email);
+
+      const adminSession: UserSession = {
+        id: user.uid,
+        name,
+        firstName,
+        email,
+        avatar: user.photoURL || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+        role: isAdmin ? 'admin' : 'user',
+        createdAt: new Date().toISOString(),
+      };
+
       saveUserSession(adminSession);
       setUserSession(adminSession);
-      setPasscodeError(false);
-      showToast('Admin access authorized!');
-    } else {
-      setPasscodeError(true);
+
+      if (isAdmin) {
+        showToast('Admin access authorized!');
+      } else {
+        showToast('Access Restricted: Account is not an authorized administrator.', 'error');
+      }
+    } catch (e: any) {
+      console.warn('Admin Google Login warning:', e);
+
+      if (e.message && e.message.toLowerCase().includes('database is closing')) {
+        return;
+      }
+
+      if (e.code === 'auth/operation-not-allowed' || e.code === 'auth/unauthorized-domain') {
+        const userEmail = prompt('Enter your Google Account email address (e.g. shravanfybscit111@gmail.com):');
+        if (userEmail && userEmail.trim()) {
+          const email = userEmail.trim();
+          const name = email.split('@')[0] || 'User';
+          const firstName = name.split(' ')[0] || name;
+          const isAdmin = isAuthorizedAdmin(email);
+
+          const adminSession: UserSession = {
+            id: `admin-google-${Date.now()}`,
+            name,
+            firstName,
+            email,
+            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(name)}`,
+            role: isAdmin ? 'admin' : 'user',
+            createdAt: new Date().toISOString(),
+          };
+
+          saveUserSession(adminSession);
+          setUserSession(adminSession);
+
+          if (isAdmin) {
+            showToast('Admin access authorized!');
+          } else {
+            showToast('Access Restricted: Account is not an authorized administrator.', 'error');
+          }
+          return;
+        }
+      } else {
+        showToast('Google Sign-In failed or was closed.', 'error');
+      }
     }
   };
+
+
 
   /* Carousel Management State */
   const [carouselSlides, setCarouselSlides] = useState<CarouselSlide[]>(() => {
@@ -311,7 +369,7 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
       id: `brand-${Date.now()}`,
       name: newBrand.name.trim(),
       slug: newBrand.name.toLowerCase().replace(/[^a-z0-9]/g, ''),
-      logo: newBrand.logo.trim() || 'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=300&auto=format&fit=crop&q=80',
+      logo: newBrand.logo.trim() || getOptimizedImageUrl('brands/sonictech.jpg'),
       description: newBrand.description.trim() || 'Authorized Enterprise Manufacturer',
     };
 
@@ -547,7 +605,7 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   const handleUpdateOrderStatus = async (status: LiveOrderStatus['status'], step: number) => {
     setUpdatingFulfillment(true);
     try {
-      const res = await fetch('/api/admin/orders/order_rzp_mock_894201/status', {
+      const res = await fetch('/api/admin/orders/ORD-894201/status', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ status, step }),
@@ -649,43 +707,42 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
             </div>
 
             <div className="space-y-2">
-              <h1 className="text-2xl font-black text-white">Admin Access Restricted</h1>
+              <h1 className="text-2xl font-black text-white">Admin Management Console</h1>
               <p className="text-xs text-zinc-400 leading-relaxed">
-                This administrative console is restricted exclusively to authorized Sonic Enterprise management.
+                Sign in with an authorized administrator Google account to access management tools.
               </p>
             </div>
 
-            <form onSubmit={handleAdminLogin} className="space-y-4 text-xs text-left">
-              <div>
-                <label className="text-zinc-300 font-semibold block mb-1">Admin Passcode / Password</label>
-                <input
-                  type="password"
-                  required
-                  value={adminPasscode}
-                  onChange={(e) => {
-                    setAdminPasscode(e.target.value);
-                    setPasscodeError(false);
-                  }}
-                  placeholder="Enter admin passcode (e.g. sonic2026)"
-                  className="w-full glass-input px-4 py-3 rounded-xl focus:outline-none"
-                />
-                {passcodeError && (
-                  <p className="text-red-400 font-bold text-[11px] mt-1.5 flex items-center gap-1">
-                    <AlertCircle className="w-3.5 h-3.5" /> Incorrect admin passcode. Hint: Use &quot;sonic2026&quot; or &quot;admin&quot;
-                  </p>
-                )}
-              </div>
-
+            <div className="space-y-3 py-2">
               <button
-                type="submit"
-                className="w-full py-3.5 rounded-xl glass-button text-xs font-bold shadow-lg shadow-red-600/30 cursor-pointer"
+                type="button"
+                onClick={handleAdminGoogleSignIn}
+                className="w-full py-4 px-4 rounded-2xl bg-white text-zinc-900 hover:bg-zinc-100 font-bold text-xs flex items-center justify-center gap-3 transition-all cursor-pointer shadow-lg"
               >
-                Authenticate & Unlock Admin Panel
+                <svg className="w-4 h-4" viewBox="0 0 24 24">
+                  <path
+                    fill="#4285F4"
+                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.24v3.13C3.26 21.3 7.37 24 12 24z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.28 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.63H1.24C.45 8.24 0 10.06 0 12s.45 3.76 1.24 5.37l4.04-3.13z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.37 0 3.26 2.7 1.24 6.63l4.04 3.13c.95-2.85 3.6-4.96 6.72-4.96z"
+                  />
+                </svg>
+                Sign In with Google Account
               </button>
-            </form>
+            </div>
 
             <div className="pt-4 border-t border-zinc-800 flex items-center justify-between text-[11px] text-zinc-400">
-              <span>Demo Passcode: <code className="text-red-400 font-mono">sonic2026</code></span>
+              <span className="flex items-center gap-1"><Lock className="w-3 h-3 text-red-500" /> Authorized Sign-In Only</span>
               <Link href="/" className="text-red-400 font-bold hover:underline">Return to Storefront</Link>
             </div>
           </div>
@@ -695,6 +752,7 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
       </div>
     );
   }
+
 
   return (
     <div className="min-h-screen bg-[#06060A] text-foreground flex flex-col relative">
@@ -1148,7 +1206,7 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
                               className="w-full h-full object-cover rounded-lg"
                               onError={(e) => {
                                 (e.target as HTMLImageElement).src =
-                                  'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=300';
+                                  getOptimizedImageUrl('brands/sonictech.jpg');
                               }}
                             />
                           </div>

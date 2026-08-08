@@ -6,8 +6,10 @@ import {
   UserSession,
   clearUserSession,
   saveUserSession,
-  DEFAULT_ADMIN_USER,
+  isAuthorizedAdmin,
+  ADMIN_EMAIL,
 } from '@/lib/auth/auth-session';
+
 import {
   User,
   X,
@@ -48,36 +50,29 @@ export function UserPortalDrawer({
   };
 
   const handleToggleAdminRole = () => {
-    if (user.role === 'admin') {
-      const updated: UserSession = { ...user, role: 'user' };
+    if (isAuthorizedAdmin(user.email)) {
+      const newRole = user.role === 'admin' ? 'user' : 'admin';
+      const updated: UserSession = { ...user, role: newRole };
       saveUserSession(updated);
     } else {
-      const updated: UserSession = { ...user, role: 'admin' };
-      saveUserSession(updated);
+      alert(`Admin access is strictly restricted to ${ADMIN_EMAIL}`);
     }
   };
 
-  // Mock orders list for the signed-in user
-  const userOrders = [
-    {
-      id: 'order_rzp_mock_894201',
-      date: 'Aug 7, 2026',
-      total: 17998,
-      status: 'PROCESSING',
-      itemsCount: 2,
-      productName: 'Sonic Vision 4K Ultra HD IP Bullet Camera',
-      trackingId: 'AWB984710293',
-    },
-    {
-      id: 'order_rzp_mock_773104',
-      date: 'Jul 28, 2026',
-      total: 12999,
-      status: 'DELIVERED',
-      itemsCount: 1,
-      productName: 'Sonic Precision Industrial Weighing Scale (500kg)',
-      trackingId: 'AWB810293810',
-    },
-  ];
+
+  // Recent order history for signed-in user
+  const userOrders = React.useMemo(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sonic_user_orders');
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch {}
+      }
+    }
+    return [];
+  }, []);
 
   return (
     <AnimatePresence>
@@ -288,14 +283,15 @@ export function UserPortalDrawer({
 
             {/* Drawer Footer Actions */}
             <div className="p-6 border-t border-zinc-800 space-y-3 bg-zinc-950">
-              {/* Admin Mode Quick Switch Toggle (For Testing / Demo) */}
-              <button
-                onClick={handleToggleAdminRole}
-                className="w-full py-2.5 rounded-xl border border-zinc-800 text-xs font-bold text-zinc-400 hover:text-white flex items-center justify-center gap-2 cursor-pointer transition-colors"
-              >
-                <Lock className="w-3.5 h-3.5 text-amber-500" />
-                {user.role === 'admin' ? 'Switch Role to Customer User' : 'Grant Admin Privileges (Demo)'}
-              </button>
+              {user.role === 'admin' && (
+                <Link
+                  href="/admin"
+                  onClick={onClose}
+                  className="w-full py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs font-bold text-red-400 hover:bg-red-500 hover:text-white flex items-center justify-center gap-2 cursor-pointer transition-all"
+                >
+                  <Lock className="w-3.5 h-3.5" /> Access Admin Console
+                </Link>
+              )}
 
               <button
                 onClick={handleSignOut}

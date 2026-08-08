@@ -1,5 +1,7 @@
 'use client';
 
+export const ADMIN_EMAIL = 'shravanfybscit111@gmail.com';
+
 export interface UserSession {
   id: string;
   name: string;
@@ -10,25 +12,11 @@ export interface UserSession {
   createdAt: string;
 }
 
-export const DEFAULT_DEMO_USER: UserSession = {
-  id: 'user-google-001',
-  name: 'Rahul Sharma',
-  firstName: 'Rahul',
-  email: 'rahul.sharma@gmail.com',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-  role: 'user',
-  createdAt: new Date().toISOString(),
-};
+export function isAuthorizedAdmin(email?: string | null): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+}
 
-export const DEFAULT_ADMIN_USER: UserSession = {
-  id: 'user-admin-001',
-  name: 'Sonic Enterprise Admin',
-  firstName: 'Admin',
-  email: 'admin@sonicenterprise.com',
-  avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&auto=format&fit=crop&q=80',
-  role: 'admin',
-  createdAt: new Date().toISOString(),
-};
 
 export function getStoredUserSession(): UserSession | null {
   if (typeof window === 'undefined') return null;

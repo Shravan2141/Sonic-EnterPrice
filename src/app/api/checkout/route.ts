@@ -16,18 +16,30 @@ export async function POST(req: Request) {
     }
 
     const { items, totalAmount, customerDetails } = await req.json();
-    if (!items || !Array.isArray(items) || items.length === 0 || !totalAmount) {
+    if (
+      !items ||
+      !Array.isArray(items) ||
+      items.length === 0 ||
+      totalAmount === undefined ||
+      totalAmount === null ||
+      typeof totalAmount !== 'number' ||
+      totalAmount < 0
+    ) {
       return NextResponse.json({ error: 'Invalid checkout parameters.' }, { status: 400 });
     }
 
     // 2. Upstash Redis Atomic Stock Reservation (DECR)
     for (const item of items) {
-      const reservation = await reserveStockRedis(item.product.id, item.quantity);
-      if (!reservation.success) {
-        return NextResponse.json(
-          { error: `Insufficient stock for ${item.product.name}.` },
-          { status: 409 }
-        );
+      const productId = item.product?.id || item.id;
+      const quantity = item.quantity || 1;
+      if (productId) {
+        const reservation = await reserveStockRedis(productId, quantity);
+        if (!reservation.success) {
+          return NextResponse.json(
+            { error: `Insufficient stock for ${item.product?.name || 'selected item'}.` },
+            { status: 409 }
+          );
+        }
       }
     }
 
@@ -53,3 +65,4 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Failed to process checkout session.' }, { status: 500 });
   }
 }
+

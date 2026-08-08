@@ -13,6 +13,7 @@ import { ProductCard } from '@/components/ProductCard';
 import { CartDrawer } from '@/components/CartDrawer';
 import { CheckoutModal } from '@/components/CheckoutModal';
 import { formatCurrency } from '@/lib/utils';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { addToCartStorage } from '@/lib/cart/indexeddb-cart';
 import { MOCK_REVIEWS } from '@/lib/db/firestore';
 import {
@@ -48,13 +49,13 @@ export default function ProductDetailClient({
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | undefined>(undefined);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
   const [reviews, setReviews] = useState<ProductReview[]>(
-    MOCK_REVIEWS.filter((r) => r.productId === product.id || r.productId === 'prod-001')
+    MOCK_REVIEWS.filter((r) => r.productId === product.id)
   );
 
   const images = product.images.length > 0 ? product.images : [
     {
       r2Key: 'products/placeholder.jpg',
-      cloudinaryUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=1000',
+      cloudinaryUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
       alt: product.name,
     },
   ];
@@ -268,31 +269,38 @@ export default function ProductDetailClient({
             </div>
 
             <div className="space-y-4">
-              {reviews.map((rev) => (
-                <div key={rev.id} className="glass-card p-5 border border-white/10 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-sm text-foreground">{rev.userName}</span>
-                      {rev.verifiedPurchase && (
-                        <span className="px-2 py-0.5 text-[9px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/30 rounded-full">
-                          VERIFIED PURCHASE
-                        </span>
-                      )}
-                    </div>
-                    <span className="text-[10px] text-zinc-500 font-mono">
-                      {new Date(rev.createdAt).toLocaleDateString()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center text-amber-400">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
-                    ))}
-                  </div>
-
-                  <p className="text-xs text-zinc-300 leading-relaxed">{rev.comment}</p>
+              {reviews.length === 0 ? (
+                <div className="glass-card p-8 border border-white/10 text-center text-zinc-400 text-xs space-y-1">
+                  <p className="font-semibold text-zinc-300">No customer reviews yet.</p>
+                  <p className="text-[11px] text-zinc-500">Purchased this equipment? Share your feedback below.</p>
                 </div>
-              ))}
+              ) : (
+                reviews.map((rev) => (
+                  <div key={rev.id} className="glass-card p-5 border border-white/10 space-y-2">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm text-foreground">{rev.userName}</span>
+                        {rev.verifiedPurchase && (
+                          <span className="px-2 py-0.5 text-[9px] font-bold bg-emerald-950 text-emerald-400 border border-emerald-500/30 rounded-full">
+                            VERIFIED PURCHASE
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-[10px] text-zinc-500 font-mono">
+                        {new Date(rev.createdAt).toLocaleDateString()}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center text-amber-400">
+                      {[...Array(rev.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+
+                    <p className="text-xs text-zinc-300 leading-relaxed">{rev.comment}</p>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 

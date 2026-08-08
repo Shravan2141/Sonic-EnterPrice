@@ -8,6 +8,7 @@ import { getWishlistFromStorage, removeFromWishlistStorage } from '@/lib/cart/wi
 import { addToCartStorage } from '@/lib/cart/indexeddb-cart';
 import { formatCurrency } from '@/lib/utils';
 import Link from 'next/link';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 interface WishlistDrawerProps {
   isOpen: boolean;
@@ -128,7 +129,7 @@ export function WishlistDrawer({ isOpen, onClose, onOpenCart }: WishlistDrawerPr
                       className="w-16 h-16 rounded-xl overflow-hidden bg-zinc-900 shrink-0 border border-zinc-800 relative block"
                     >
                       <img
-                        src={product.images?.[0]?.cloudinaryUrl || (product as any).imageUrl || 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=600&auto=format&fit=crop&q=80'}
+                        src={product.images?.[0]?.cloudinaryUrl || (product as any).imageUrl || getOptimizedImageUrl('products/cctv-bullet-1.jpg')}
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />

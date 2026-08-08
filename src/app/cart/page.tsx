@@ -11,6 +11,7 @@ import { CheckoutModal } from '@/components/CheckoutModal';
 import { getCartFromStorage, updateCartItemQuantity, removeFromCartStorage, clearCartStorage } from '@/lib/cart/indexeddb-cart';
 import { formatCurrency } from '@/lib/utils';
 import { CloudinaryImage } from '@/components/CloudinaryImage';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { ShoppingBag, ArrowLeft, Trash2, Plus, Minus, Tag, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export default function DedicatedCartPage() {
@@ -122,7 +123,7 @@ export default function DedicatedCartPage() {
               {cartItems.map(({ product, quantity }) => {
                 const image = product.images?.[0] || {
                   r2Key: 'placeholder.jpg',
-                  cloudinaryUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+                  cloudinaryUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
                   alt: product.name,
                 };
 
@@ -247,7 +248,7 @@ export default function DedicatedCartPage() {
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 pt-2">
                 <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
-                Atomic DECR Stock Lock & QStash Protected
+                256-Bit SSL Encrypted & Bank-Grade Security
               </div>
             </div>
           </div>

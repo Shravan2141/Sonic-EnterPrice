@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Category } from '@/types';
 import { ArrowUpRight, Sparkles, Layers } from 'lucide-react';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 
 interface CategoryGridProps {
   categories: Category[];
@@ -79,8 +80,7 @@ export function CategoryGrid({ categories, selectedCategory, onSelectCategory }:
                 alt={cat.name}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src =
-                    'https://images.unsplash.com/photo-1557597774-9d273605dfa9?w=800&auto=format&fit=crop&q=80';
+                  (e.target as HTMLImageElement).src = getOptimizedImageUrl('categories/cctv.jpg');
                 }}
               />
 

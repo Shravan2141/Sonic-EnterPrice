@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { getOptimizedImageUrl, getBlurDataUrl, ImageTransformOptions } from '@/lib/cloudinary/image-pipeline';
+import { getOptimizedImageUrl, getBlurDataUrl, getFallbackEquipmentSvg, ImageTransformOptions } from '@/lib/cloudinary/image-pipeline';
 
 interface CloudinaryImageProps {
   r2KeyOrUrl: string;
@@ -39,7 +39,7 @@ export function CloudinaryImage({
   return (
     <div className={`relative overflow-hidden bg-slate-900/40 ${className}`}>
       <Image
-        src={error ? 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80' : optimizedSrc}
+        src={error ? getFallbackEquipmentSvg(alt || 'Sonic Hardware') : optimizedSrc}
         alt={alt}
         width={width}
         height={height}

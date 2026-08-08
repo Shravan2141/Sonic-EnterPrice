@@ -8,6 +8,7 @@ import { Footer } from '@/components/Footer';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { GlassCard } from '@/components/ui/glass-card';
 import { CloudinaryImage } from '@/components/CloudinaryImage';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { CartDrawer } from '@/components/CartDrawer';
 import { CheckoutModal } from '@/components/CheckoutModal';
 import { formatCurrency } from '@/lib/utils';
@@ -169,7 +170,7 @@ export default function ShopBentoClient({ products, categories }: ShopBentoClien
           {bentoItems.map((product) => {
             const img = product.images?.[0] || {
               r2Key: 'placeholder.jpg',
-              cloudinaryUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600',
+              cloudinaryUrl: getOptimizedImageUrl('products/cctv-bullet-1.jpg'),
               alt: product.name,
             };
 

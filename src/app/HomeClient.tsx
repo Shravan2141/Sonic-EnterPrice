@@ -213,7 +213,7 @@ export default function HomeClient({ initialProducts, categories }: HomeClientPr
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-zinc-900 dark:text-white">256-Bit SSL Razorpay</h4>
+                  <h4 className="text-xs font-bold text-zinc-900 dark:text-white">Bank-Grade 256-Bit SSL</h4>
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Secure UPI & Card payments</p>
                 </div>
               </div>

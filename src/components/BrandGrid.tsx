@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { MOCK_BRANDS, BrandItem, MOCK_PRODUCTS } from '@/lib/db/firestore';
+import { getOptimizedImageUrl } from '@/lib/cloudinary/image-pipeline';
 import { Product } from '@/types';
 import {
   ShieldCheck,
@@ -203,7 +204,7 @@ export function BrandGrid({ products = MOCK_PRODUCTS, selectedBrand = 'all', onS
                     className="w-full h-full object-cover rounded-lg"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
-                        'https://images.unsplash.com/photo-1563986768609-322da13575f3?w=300';
+                        getOptimizedImageUrl('brands/sonictech.jpg');
                     }}
                   />
                 </div>
