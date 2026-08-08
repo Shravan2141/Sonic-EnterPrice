@@ -1,12 +1,14 @@
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from '@/lib/db/firestore';
+import { getAllProducts, getAllCategories } from '@/lib/db/firestore';
 import HomeClient from './HomeClient';
 
-// Incremental Static Regeneration (ISR) configuration
-export const revalidate = 3600;
+// Revalidate every 60 seconds so all users see fresh data from Firestore
+export const revalidate = 60;
 
 export default async function HomePage() {
-  const products = MOCK_PRODUCTS;
-  const categories = MOCK_CATEGORIES;
+  const [products, categories] = await Promise.all([
+    getAllProducts(),
+    getAllCategories(),
+  ]);
 
   return <HomeClient initialProducts={products} categories={categories} />;
 }

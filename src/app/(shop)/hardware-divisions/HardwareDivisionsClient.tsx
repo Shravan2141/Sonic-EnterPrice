@@ -34,22 +34,9 @@ export default function HardwareDivisionsClient({
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | undefined>(undefined);
   const [discountAmount, setDiscountAmount] = useState<number>(0);
 
-  // Extract all registered brands across database and catalog
+  // Extract all registered brands
   const allBrands = useMemo(() => {
-    const fromProducts = initialProducts.map((p) => p.brand).filter(Boolean) as string[];
-    let fromStorage: string[] = [];
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('sonic_brands');
-      if (stored) {
-        try {
-          const parsed = JSON.parse(stored);
-          if (Array.isArray(parsed)) {
-            fromStorage = parsed.map((b: { name: string }) => b.name);
-          }
-        } catch { }
-      }
-    }
-    return Array.from(new Set([...fromStorage, ...fromProducts])).filter(Boolean);
+    return Array.from(new Set(initialProducts.map((p) => p.brand).filter(Boolean))) as string[];
   }, [initialProducts]);
 
   // Filter products based on active division filters

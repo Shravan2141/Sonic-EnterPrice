@@ -1,23 +1,24 @@
 import 'server-only';
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from '@/lib/db/firestore';
-import { ProductGroupBundle } from '@/types/database.types';
+import { initializeApp, getApps, cert, App } from 'firebase-admin/app';
+import { getFirestore, Firestore } from 'firebase-admin/firestore';
 
 /**
- * Firebase Firestore Single-Document Bundler Service
- * Groups 20+ products into a single document bundle to consume exactly 1 read against daily quotas.
+ * Firebase Admin SDK — server-only Firestore client
+ * Credentials come exclusively from env vars; never exposed to the browser.
  */
-export async function getSingleDocumentCatalogBundle(): Promise<ProductGroupBundle[]> {
-  const grouped = MOCK_PRODUCTS.reduce((acc, p) => {
-    if (!acc[p.categorySlug]) acc[p.categorySlug] = [];
-    acc[p.categorySlug].push(p);
-    return acc;
-  }, {} as Record<string, typeof MOCK_PRODUCTS>);
+function createAdminApp(): App {
+  if (getApps().length > 0) return getApps()[0];
 
-  return Object.keys(grouped).map((catSlug) => ({
-    id: `bundle_${catSlug}`,
-    categorySlug: catSlug,
-    productCount: grouped[catSlug].length,
-    lastUpdated: new Date().toISOString(),
-    products: grouped[catSlug],
-  }));
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
+
+  return initializeApp({
+    credential: cert({
+      projectId: process.env.FIREBASE_PROJECT_ID,
+      clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+      privateKey,
+    }),
+  });
 }
+
+const adminApp = createAdminApp();
+export const adminDb: Firestore = getFirestore(adminApp);

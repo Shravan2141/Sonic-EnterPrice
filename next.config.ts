@@ -7,19 +7,15 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: 'images.unsplash.com',
-      },
-      {
-        protocol: 'https',
         hostname: 'res.cloudinary.com',
       },
       {
         protocol: 'https',
-        hostname: 'pub-r2.ecom-store.dev',
+        hostname: 'api.dicebear.com',
       },
       {
         protocol: 'https',
-        hostname: 'api.dicebear.com',
+        hostname: 'lh3.googleusercontent.com',
       },
     ],
   },

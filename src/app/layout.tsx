@@ -15,10 +15,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <meta name="google-adsense-account" content="ca-pub-4345035291972827" />
+        {/* Google AdSense — plain script tag required; Next.js Script adds data-nscript which AdSense rejects */}
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script
-          dangerouslySetInnerHTML={{
-            __html: `if(typeof window!=='undefined'){window.__name=window.__name||function(f){return f;};}`,
-          }}
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4345035291972827"
+          crossOrigin="anonymous"
         />
       </head>
       <body className={`${inter.className} min-h-screen flex flex-col antialiased selection:bg-zinc-800 selection:text-white dark:selection:bg-white dark:selection:text-zinc-950`}>
@@ -29,4 +31,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

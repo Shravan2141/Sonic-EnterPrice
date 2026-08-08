@@ -57,12 +57,11 @@ interface AdminClientProps {
   initialCoupons: Coupon[];
 }
 
-type TabId = 'analytics' | 'products' | 'categories' | 'brands' | 'carousel' | 'stock' | 'orders' | 'fulfillment' | 'coupons';
+type TabId = 'analytics' | 'products' | 'brands' | 'carousel' | 'stock' | 'orders' | 'fulfillment' | 'coupons';
 
 const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
-  { id: 'products', label: 'Products', icon: Package },
-  { id: 'categories', label: 'Categories', icon: FolderOpen },
+  { id: 'products', label: 'Products & Categories', icon: Package },
   { id: 'brands', label: 'Brands & Logos', icon: Building2 },
   { id: 'carousel', label: 'Hero Slides', icon: Layers },
   { id: 'stock', label: 'Inventory', icon: Box },
@@ -135,29 +134,57 @@ function ImageUploadField({
   return (
     <div className="space-y-2">
       <label className="text-zinc-300 font-semibold text-xs block">{label}</label>
-      <div className="flex gap-2">
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="https://... or paste Cloudinary URL"
-          className="flex-1 glass-input px-3 py-2 rounded-xl text-xs font-mono"
-        />
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          disabled={uploading}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-300 text-xs font-semibold hover:bg-zinc-700 transition-colors disabled:opacity-50"
-        >
-          {uploading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
-          Upload
-        </button>
-      </div>
       <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
-      {value && (
-        <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-zinc-700 bg-zinc-900">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={value} alt="preview" className="w-full h-full object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+
+      {value ? (
+        <div className="flex items-center gap-3 p-2.5 rounded-2xl bg-zinc-950 border border-zinc-800">
+          <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-zinc-800 bg-zinc-900 shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={value} alt="uploaded preview" className="w-full h-full object-cover" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <span className="text-[11px] font-bold text-emerald-400 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Image Loaded Successfully
+            </span>
+            <p className="text-[10px] text-zinc-500 truncate mt-0.5 font-mono">
+              {value.substring(0, 32)}...
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => fileRef.current?.click()}
+              disabled={uploading}
+              className="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-bold transition-colors cursor-pointer"
+            >
+              {uploading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : 'Change Image'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onChange('')}
+              className="p-2 rounded-xl hover:bg-red-950 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
+              title="Remove Image"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div
+          onClick={() => fileRef.current?.click()}
+          className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-zinc-800 hover:border-red-500/50 bg-zinc-950/50 hover:bg-zinc-900/40 transition-all cursor-pointer text-center space-y-1.5"
+        >
+          {uploading ? (
+            <RefreshCw className="w-6 h-6 text-red-400 animate-spin" />
+          ) : (
+            <Upload className="w-6 h-6 text-zinc-500 group-hover:text-red-400 transition-colors" />
+          )}
+          <span className="text-xs font-bold text-zinc-300 group-hover:text-white">
+            {uploading ? 'Processing Image...' : 'Click to Upload Image File'}
+          </span>
+          <span className="text-[10px] text-zinc-500">
+            Supports PNG, JPG, WebP, GIF (Auto-optimizes)
+          </span>
         </div>
       )}
     </div>
@@ -182,18 +209,7 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [orders] = useState<FinancialOrder[]>(initialOrders);
   const [coupons, setCoupons] = useState<Coupon[]>(initialCoupons);
-  const [categories, setCategories] = useState<Category[]>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('sonic_categories');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) return parsed;
-        } catch {}
-      }
-    }
-    return [];
-  });
+  const [categories, setCategories] = useState<Category[]>([]);
   const [activeTab, setActiveTab] = useState<TabId>('analytics');
   const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
@@ -212,6 +228,14 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
 
     window.addEventListener('ecom-auth-update', handleAuthChange);
     return () => window.removeEventListener('ecom-auth-update', handleAuthChange);
+  }, []);
+
+  // Load categories from Firestore on mount
+  useEffect(() => {
+    fetch('/api/admin/categories')
+      .then((r) => r.json())
+      .then((d) => { if (d.categories) setCategories(d.categories); })
+      .catch(() => {});
   }, []);
 
   const handleAdminGoogleSignIn = async () => {
@@ -302,34 +326,24 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
 
   const [newSlide, setNewSlide] = useState({
     title: '',
-    highlightText: '',
-    description: '',
-    badge: '★ Bestselling Equipment',
     imageUrl: '',
-    primaryCtaText: 'Explore Catalog',
+    linkUrl: '#catalog',
+    linkType: 'internal' as 'internal' | 'external',
   });
 
   const handleAddSlide = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newSlide.title.trim() || !newSlide.imageUrl.trim()) return;
+    if (!newSlide.imageUrl.trim()) {
+      showToast('Please upload a banner image file.', 'error');
+      return;
+    }
 
     const slideToAdd: CarouselSlide = {
       id: `slide-${Date.now()}`,
-      title: newSlide.title.trim(),
-      highlightText: newSlide.highlightText.trim() || 'Featured Equipment',
-      description: newSlide.description.trim() || 'Official Sonic Enterprise hardware with NABL calibration & warranty.',
-      badge: newSlide.badge.trim() || '★ Special Pick',
-      badgeColor: 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/30',
-      primaryCtaText: newSlide.primaryCtaText.trim() || 'Explore Catalog',
-      primaryCtaLink: '#catalog',
-      secondaryCtaText: '3-Year Warranty',
-      secondaryCtaLink: '#catalog',
+      title: newSlide.title.trim() || 'Hero Banner',
       imageUrl: newSlide.imageUrl.trim(),
-      stats: [
-        { label: 'Quality', value: '100% Original' },
-        { label: 'Warranty', value: '3 Years' },
-        { label: 'Rating', value: '4.9 ★' },
-      ],
+      linkUrl: newSlide.linkUrl.trim() || '#catalog',
+      linkType: newSlide.linkType,
     };
 
     const updated = [slideToAdd, ...carouselSlides];
@@ -339,13 +353,11 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
 
     setNewSlide({
       title: '',
-      highlightText: '',
-      description: '',
-      badge: '★ Bestselling Equipment',
       imageUrl: '',
-      primaryCtaText: 'Explore Catalog',
+      linkUrl: '#catalog',
+      linkType: 'internal',
     });
-    setToast({ message: 'New hero slide added!', type: 'success' });
+    showToast('Carousel image banner added!');
   };
 
   const handleDeleteSlide = (id: string) => {
@@ -417,8 +429,8 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
     name: '',
     price: 0,
     originalPrice: 0,
-    category: DEFAULT_CATEGORIES[0].name,
-    categorySlug: DEFAULT_CATEGORIES[0].slug,
+    category: '',
+    categoryImage: '',
     brand: 'SonicTech',
     stockCount: 10,
     description: '',
@@ -433,12 +445,6 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   const [stockEdit, setStockEdit] = useState<{ [id: string]: number }>({});
   const [savingStock, setSavingStock] = useState<string | null>(null);
 
-  /* New category */
-  const [newCategoryName, setNewCategoryName] = useState('');
-  const [newCategorySlug, setNewCategorySlug] = useState('');
-  const [newCategoryDesc, setNewCategoryDesc] = useState('');
-  const [newCategoryImg, setNewCategoryImg] = useState('');
-
   /* New coupon form */
   const EMPTY_COUPON = { code: '', discountType: 'percentage' as 'percentage' | 'fixed', discountValue: 10, minOrderValue: 500 };
   const [newCoupon, setNewCoupon] = useState(EMPTY_COUPON);
@@ -452,38 +458,91 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   }
 
   async function uploadImage(file: File): Promise<string> {
-    // In production this would POST to /api/admin/upload
-    // For demo, we create a local object URL
-    return URL.createObjectURL(file);
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          resolve(reader.result);
+        } else {
+          reject(new Error('Failed to read image file'));
+        }
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
   }
 
   /* ── Product Handlers ── */
 
   const handleCreateProduct = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newProduct.name.trim() || !newProduct.category.trim()) {
+      showToast('Product name and category are required.', 'error');
+      return;
+    }
     setCreating(true);
     try {
-      const slug = newProduct.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      // Auto-generate Product and Category slugs from names
+      const prodSlug = newProduct.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const catSlug = newProduct.category.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+      // Auto-sync category to Top Categories list
+      const existingCatIndex = categories.findIndex(
+        (c) => c.slug === catSlug || c.name.toLowerCase() === newProduct.category.trim().toLowerCase()
+      );
+      let updatedCategories = [...categories];
+
+      if (existingCatIndex >= 0) {
+        if (newProduct.categoryImage) {
+          updatedCategories[existingCatIndex] = {
+            ...updatedCategories[existingCatIndex],
+            imageUrl: newProduct.categoryImage,
+          };
+        }
+      } else {
+        const newCat: Category = {
+          id: `cat-${Date.now()}`,
+          name: newProduct.category.trim(),
+          slug: catSlug,
+          description: `${newProduct.category.trim()} hardware division equipment.`,
+          imageUrl: newProduct.categoryImage || newProduct.imageUrl || getOptimizedImageUrl(`categories/${catSlug}.jpg`),
+          itemCount: 1,
+        };
+        updatedCategories = [newCat, ...updatedCategories];
+      }
+
+      setCategories(updatedCategories);
+      localStorage.setItem('sonic_categories', JSON.stringify(updatedCategories));
+      window.dispatchEvent(new Event('ecom-categories-update'));
+
       const payload = {
         ...newProduct,
-        slug,
+        slug: prodSlug,
+        category: newProduct.category.trim(),
+        categorySlug: catSlug,
         inStock: newProduct.stockCount > 0,
         tags: typeof newProduct.tags === 'string' ? newProduct.tags.split(',').map((t) => t.trim()).filter(Boolean) : newProduct.tags,
         images: newProduct.imageUrl
           ? [{ r2Key: newProduct.imageUrl, cloudinaryUrl: newProduct.imageUrl, alt: newProduct.name }]
           : [],
       };
+
       const res = await fetch('/api/admin/products', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+
       const data = await res.json();
       if (res.ok && data.success) {
-        setProducts([data.product, ...products]);
+        const updatedProducts = [data.product, ...products];
+        setProducts(updatedProducts);
+        // Persist to localStorage so storefront reacts immediately without server roundtrip
+        localStorage.setItem('sonic_products', JSON.stringify(updatedProducts));
+        window.dispatchEvent(new Event('ecom-products-update'));
         setStockEdit((prev) => ({ ...prev, [data.product.id]: data.product.stockCount }));
         setNewProduct(EMPTY_PRODUCT);
-        showToast('Product published & Inventory stock synced!');
+        showToast('Product published & Category auto-synced!');
       } else {
         showToast(data.error || 'Failed to create product', 'error');
       }
@@ -516,7 +575,10 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
       }).catch((err) => console.error('Stock sync error:', err));
 
       if (res.ok) {
-        setProducts(products.map((p) => (p.id === editingProduct.id ? updatedProduct : p)));
+        const updatedProducts = products.map((p) => (p.id === editingProduct.id ? updatedProduct : p));
+        setProducts(updatedProducts);
+        localStorage.setItem('sonic_products', JSON.stringify(updatedProducts));
+        window.dispatchEvent(new Event('ecom-products-update'));
         setStockEdit((prev) => ({ ...prev, [editingProduct.id]: editingProduct.stockCount }));
         setEditingProduct(null);
         showToast('Product catalog & Inventory stock updated and synced!');
@@ -537,6 +599,8 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
       p.id === productId ? { ...p, isFeatured: newFeaturedState } : p
     );
     setProducts(updatedProducts);
+    localStorage.setItem('sonic_products', JSON.stringify(updatedProducts));
+    window.dispatchEvent(new Event('ecom-products-update'));
 
     try {
       const res = await fetch(`/api/admin/products/${productId}`, {
@@ -572,7 +636,10 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
     try {
       const res = await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
       if (res.ok) {
-        setProducts(products.filter((p) => p.id !== id));
+        const remaining = products.filter((p) => p.id !== id);
+        setProducts(remaining);
+        localStorage.setItem('sonic_products', JSON.stringify(remaining));
+        window.dispatchEvent(new Event('ecom-products-update'));
         showToast('Product removed from catalog & inventory.');
       } else {
         showToast('Failed to delete product', 'error');
@@ -678,32 +745,6 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
   };
 
   /* ── Category Handlers ── */
-
-  const handleAddCategory = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCategoryName.trim() || !newCategorySlug.trim()) return;
-
-    const slug = newCategorySlug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-    const newCat: Category = {
-      id: `cat-${Date.now()}`,
-      name: newCategoryName.trim(),
-      slug,
-      description: newCategoryDesc.trim() || `${newCategoryName.trim()} security & hardware division.`,
-      imageUrl: newCategoryImg.trim() || getOptimizedImageUrl(`categories/${slug}.jpg`),
-      itemCount: 0,
-    };
-
-    const updated = [newCat, ...categories];
-    setCategories(updated);
-    localStorage.setItem('sonic_categories', JSON.stringify(updated));
-    window.dispatchEvent(new Event('ecom-categories-update'));
-
-    setNewCategoryName('');
-    setNewCategorySlug('');
-    setNewCategoryDesc('');
-    setNewCategoryImg('');
-    showToast(`Category "${newCat.name}" added with custom image!`);
-  };
 
   const handleDeleteCategory = (slug: string) => {
     const updated = categories.filter((c) => c.slug !== slug);
@@ -857,19 +898,38 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
                     <input required type="text" value={newProduct.name} onChange={(e) => setNewProduct({ ...newProduct, name: e.target.value })} placeholder="e.g. Hikvision 4MP Dome Camera" className={inp} />
                   </div>
                   <div>
-                    <label className={lbl}>Category *</label>
-                    <select
-                      value={newProduct.categorySlug}
-                      onChange={(e) => {
-                        const cat = categories.find((c) => c.slug === e.target.value);
-                        setNewProduct({ ...newProduct, categorySlug: e.target.value, category: cat?.name || e.target.value });
-                      }}
-                      className={inp}
-                    >
-                      {categories.map((c) => (
-                        <option key={c.slug} value={c.slug} className="bg-zinc-900">{c.name}</option>
-                      ))}
-                    </select>
+                    <label className={lbl}>Category Name * (Auto-Generates Category Slug)</label>
+                    <div className="flex gap-2">
+                      {categories.length > 0 && (
+                        <select
+                          value={categories.some((c) => c.name === newProduct.category) ? newProduct.category : 'custom'}
+                          onChange={(e) => {
+                            if (e.target.value !== 'custom') {
+                              const cat = categories.find((c) => c.name === e.target.value);
+                              setNewProduct({
+                                ...newProduct,
+                                category: e.target.value,
+                                categoryImage: cat?.imageUrl || newProduct.categoryImage,
+                              });
+                            }
+                          }}
+                          className={`${inp} max-w-[180px]`}
+                        >
+                          <option value="custom" className="bg-zinc-900">Existing Category...</option>
+                          {categories.map((c) => (
+                            <option key={c.slug} value={c.name} className="bg-zinc-900">{c.name}</option>
+                          ))}
+                        </select>
+                      )}
+                      <input
+                        required
+                        type="text"
+                        value={newProduct.category}
+                        onChange={(e) => setNewProduct({ ...newProduct, category: e.target.value })}
+                        placeholder="e.g. 4K CCTV Cameras, Platform Scales"
+                        className={inp}
+                      />
+                    </div>
                   </div>
                   <div>
                     <label className={lbl}>Sale Price (₹) *</label>
@@ -918,12 +978,20 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
                   <label className={lbl}>Description</label>
                   <textarea rows={3} value={newProduct.description} onChange={(e) => setNewProduct({ ...newProduct, description: e.target.value })} placeholder="Product specs, features, warranty..." className={`${inp} resize-none`} />
                 </div>
-                <ImageUploadField
-                  label="Product Image"
-                  value={newProduct.imageUrl}
-                  onChange={(v) => setNewProduct({ ...newProduct, imageUrl: v })}
-                  onUpload={uploadImage}
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <ImageUploadField
+                    label="Product Main Image *"
+                    value={newProduct.imageUrl}
+                    onChange={(v) => setNewProduct({ ...newProduct, imageUrl: v })}
+                    onUpload={uploadImage}
+                  />
+                  <ImageUploadField
+                    label="Category Display Image (for Top Categories section)"
+                    value={newProduct.categoryImage}
+                    onChange={(v) => setNewProduct({ ...newProduct, categoryImage: v })}
+                    onUpload={uploadImage}
+                  />
+                </div>
                 <div className="flex items-center gap-2">
                   <input id="featured" type="checkbox" checked={newProduct.isFeatured} onChange={(e) => setNewProduct({ ...newProduct, isFeatured: e.target.checked })} className="w-4 h-4 accent-red-600" />
                   <label htmlFor="featured" className="text-xs font-semibold text-zinc-300">Mark as Featured Product</label>
@@ -1111,91 +1179,6 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
           </motion.div>
         )}
 
-        {/* ── Tab: Categories ── */}
-        {activeTab === 'categories' && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Add Category */}
-              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
-                <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                  <Plus className="w-4 h-4 text-red-500" /> Add Top Hardware Category
-                </h3>
-                <form onSubmit={handleAddCategory} className="space-y-3">
-                  <div>
-                    <label className={lbl}>Category Name *</label>
-                    <input required type="text" value={newCategoryName} onChange={(e) => setNewCategoryName(e.target.value)} placeholder="e.g. 4K CCTV Cameras" className={inp} />
-                  </div>
-                  <div>
-                    <label className={lbl}>URL Slug *</label>
-                    <input required type="text" value={newCategorySlug} onChange={(e) => setNewCategorySlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="e.g. cctv-cameras" className={inp} />
-                  </div>
-                  <div>
-                    <label className={lbl}>Category Description</label>
-                    <input type="text" value={newCategoryDesc} onChange={(e) => setNewCategoryDesc(e.target.value)} placeholder="e.g. High-definition 4K IP security cameras and DVR kits." className={inp} />
-                  </div>
-                  <ImageUploadField
-                    label="Category Display Image"
-                    value={newCategoryImg}
-                    onChange={(v) => setNewCategoryImg(v)}
-                    onUpload={uploadImage}
-                  />
-                  <button type="submit" className="w-full flex items-center justify-center gap-2 py-3 rounded-xl glass-button text-xs font-bold shadow-lg shadow-red-600/30">
-                    <Plus className="w-4 h-4" /> Publish Hardware Category
-                  </button>
-                </form>
-              </div>
-
-              {/* Category List */}
-              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-3">
-                <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                  <FolderOpen className="w-4 h-4 text-red-400" /> Active Top Categories ({categories.length})
-                </h3>
-                <div className="space-y-2.5">
-                  {categories.map((cat) => {
-                    const count = products.filter((p) => p.categorySlug === cat.slug).length;
-                    return (
-                      <div key={cat.slug} className="flex items-center justify-between p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800 gap-3 group">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-12 h-12 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0">
-                            {cat.imageUrl ? (
-                              <img src={cat.imageUrl} alt={cat.name} className="w-full h-full object-cover" />
-                            ) : (
-                              <div className="w-full h-full flex items-center justify-center text-zinc-600 text-xs font-bold">
-                                {cat.name.substring(0, 2).toUpperCase()}
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-xs font-bold text-zinc-200 truncate">{cat.name}</p>
-                            <p className="text-[10px] text-zinc-400 truncate">{cat.description || `/${cat.slug}`}</p>
-                            <span className="inline-block mt-1 text-[9px] font-bold text-red-400 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-500/20">
-                              {count} Products Linked
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => handleDeleteCategory(cat.slug)}
-                          className="p-2 rounded-lg hover:bg-red-950 hover:text-red-400 text-zinc-500 transition-colors shrink-0"
-                          title="Delete Category"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      </div>
-                    );
-                  })}
-
-                  {categories.length === 0 && (
-                    <div className="text-center py-10 text-zinc-500 text-xs">
-                      <FolderOpen className="w-8 h-8 mx-auto mb-2 opacity-30" />
-                      No top categories added yet. Add a category above.
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-
         {/* ── Tab: Brands & Logos ── */}
         {activeTab === 'brands' && (
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
@@ -1294,6 +1277,113 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
                       </div>
                     );
                   })}
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── Tab: Hero Slides Carousel ── */}
+        {activeTab === 'carousel' && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Add Slide Form */}
+              <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
+                <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-red-500" /> Add Carousel Banner Image
+                </h3>
+                <form onSubmit={handleAddSlide} className="space-y-3">
+                  <div>
+                    <label className={lbl}>Slide Title / Reference</label>
+                    <input
+                      type="text"
+                      value={newSlide.title}
+                      onChange={(e) => setNewSlide({ ...newSlide, title: e.target.value })}
+                      placeholder="e.g. Special Offer Banner"
+                      className={inp}
+                    />
+                  </div>
+
+                  <ImageUploadField
+                    label="Banner Image File *"
+                    value={newSlide.imageUrl}
+                    onChange={(v) => setNewSlide({ ...newSlide, imageUrl: v })}
+                    onUpload={uploadImage}
+                  />
+
+                  <div>
+                    <label className={lbl}>Click Redirect Link URL</label>
+                    <input
+                      type="text"
+                      value={newSlide.linkUrl}
+                      onChange={(e) => setNewSlide({ ...newSlide, linkUrl: e.target.value })}
+                      placeholder="e.g. #catalog, /hardware-divisions, or https://example.com"
+                      className={inp}
+                    />
+                  </div>
+
+                  <div>
+                    <label className={lbl}>Link Target Type</label>
+                    <select
+                      value={newSlide.linkType}
+                      onChange={(e) => setNewSlide({ ...newSlide, linkType: e.target.value as 'internal' | 'external' })}
+                      className={inp}
+                    >
+                      <option value="internal" className="bg-zinc-900">Internal Web Redirection (Same Window)</option>
+                      <option value="external" className="bg-zinc-900">External Web Link (Open New Tab)</option>
+                    </select>
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl glass-button text-xs font-bold shadow-lg shadow-red-600/30 cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" /> Add Carousel Banner
+                  </button>
+                </form>
+              </div>
+
+              {/* Slide List */}
+              <div className="lg:col-span-2 rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
+                <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-red-400" /> Active Hero Banners ({carouselSlides.length})
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {carouselSlides.map((s) => (
+                    <div
+                      key={s.id}
+                      className="p-3.5 rounded-xl bg-zinc-950/70 border border-zinc-800 flex items-center justify-between gap-3 group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-20 h-12 rounded-lg overflow-hidden bg-zinc-900 border border-zinc-800 shrink-0">
+                          <img src={s.imageUrl} alt={s.title || 'Slide'} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="font-bold text-xs text-white truncate">{s.title || 'Hero Banner'}</h4>
+                          <p className="text-[10px] text-zinc-400 font-mono truncate">{s.linkUrl || '#catalog'}</p>
+                          <span className="inline-block mt-1 text-[9px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                            {s.linkType === 'external' ? 'External Link' : 'Internal Redirect'}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => handleDeleteSlide(s.id)}
+                        className="p-2 rounded-lg hover:bg-red-950 text-zinc-500 hover:text-red-400 transition-colors cursor-pointer"
+                        title="Delete Banner"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+
+                  {carouselSlides.length === 0 && (
+                    <div className="sm:col-span-2 text-center py-10 text-zinc-500 text-xs">
+                      <Layers className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                      No hero slides uploaded yet. Add a slide banner above.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -1537,125 +1627,8 @@ export default function AdminClient({ initialProducts, initialOrders, initialCou
           </motion.div>
         )}
 
-        {/* ── TAB: CAROUSEL ── */}
-        {activeTab === 'carousel' && (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-            {/* Create New Hero Slide */}
-            <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
-              <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                <Plus className="w-4 h-4 text-red-500" /> Add Hero Carousel Slide
-              </h3>
-              <form onSubmit={handleAddSlide} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={lbl}>Slide Main Title *</label>
-                    <input
-                      required
-                      type="text"
-                      placeholder="e.g. Sonic Vision 4K Ultra HD"
-                      value={newSlide.title}
-                      onChange={(e) => setNewSlide({ ...newSlide, title: e.target.value })}
-                      className={inp}
-                    />
-                  </div>
-                  <div>
-                    <label className={lbl}>Highlight Subtitle Text</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Full Color Night Vision IP Camera"
-                      value={newSlide.highlightText}
-                      onChange={(e) => setNewSlide({ ...newSlide, highlightText: e.target.value })}
-                      className={inp}
-                    />
-                  </div>
-                </div>
 
-                <div>
-                  <label className={lbl}>Slide Description</label>
-                  <textarea
-                    rows={2}
-                    placeholder="Describe featured hardware details & specifications..."
-                    value={newSlide.description}
-                    onChange={(e) => setNewSlide({ ...newSlide, description: e.target.value })}
-                    className={inp}
-                  />
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className={lbl}>Badge Label</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. ★ Bestselling 4K CCTV"
-                      value={newSlide.badge}
-                      onChange={(e) => setNewSlide({ ...newSlide, badge: e.target.value })}
-                      className={inp}
-                    />
-                  </div>
-                  <div>
-                    <ImageUploadField
-                      label="Banner Image URL *"
-                      value={newSlide.imageUrl}
-                      onChange={(url) => setNewSlide({ ...newSlide, imageUrl: url })}
-                    />
-                  </div>
-                </div>
-
-                <button type="submit" className="flex items-center gap-2 px-5 py-2.5 rounded-xl glass-button text-xs font-bold cursor-pointer">
-                  <Plus className="w-4 h-4" /> Add Slide to Carousel
-                </button>
-              </form>
-            </div>
-
-            {/* Existing Carousel Slides List */}
-            <div className="rounded-2xl bg-zinc-900/60 border border-zinc-800 p-6 space-y-4">
-              <div className="flex justify-between items-center">
-                <h3 className="font-bold text-sm text-zinc-100 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-red-400" /> Active Hero Slides ({carouselSlides.length})
-                </h3>
-                {carouselSlides.length > 0 && (
-                  <button
-                    onClick={() => {
-                      setCarouselSlides(DEFAULT_CAROUSEL_SLIDES);
-                      localStorage.removeItem('sonic_hero_slides');
-                      window.dispatchEvent(new Event('ecom-carousel-update'));
-                      setToast({ message: 'Reset carousel to default 5 slides', type: 'success' });
-                    }}
-                    className="text-xs text-zinc-400 hover:text-white underline cursor-pointer"
-                  >
-                    Reset to Default 5 Slides
-                  </button>
-                )}
-              </div>
-
-              <div className="space-y-3">
-                {carouselSlides.map((slide, idx) => (
-                  <div key={slide.id} className="p-4 rounded-xl bg-zinc-950/70 border border-zinc-800 flex flex-col sm:flex-row gap-4 items-center justify-between">
-                    <div className="flex items-center gap-3.5 flex-1 min-w-0">
-                      <div className="w-20 h-14 rounded-lg overflow-hidden bg-zinc-900 shrink-0 border border-zinc-800">
-                        <img src={slide.imageUrl} alt={slide.title} className="w-full h-full object-cover" />
-                      </div>
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase text-red-400 tracking-wider block">
-                          Slide #{idx + 1} • {slide.badge}
-                        </span>
-                        <h4 className="font-bold text-sm text-zinc-100 truncate">{slide.title}</h4>
-                        <p className="text-xs text-zinc-400 truncate">{slide.highlightText}</p>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => handleDeleteSlide(slide.id)}
-                      className="px-3 py-1.5 rounded-lg bg-red-950/60 border border-red-500/30 text-red-400 hover:bg-red-900/80 text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" /> Delete Slide
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        )}
 
       </main>
 

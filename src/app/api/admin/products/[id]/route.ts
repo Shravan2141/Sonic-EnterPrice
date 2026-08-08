@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { patchProductInFirestore, deleteProductFromFirestore } from '@/lib/db/firestore';
 
 export async function PATCH(
   req: Request,
@@ -12,20 +13,16 @@ export async function PATCH(
       return NextResponse.json({ error: 'Product ID required' }, { status: 400 });
     }
 
-    // TODO: Update in Supabase + Firestore dual-write
-    // const supabase = getSupabaseAdmin();
-    // await supabase.from('products').update(body).eq('id', id);
-    // await updateFirestoreProduct(id, body);
-
-    return NextResponse.json({ success: true, product: { id, ...body } });
+    const product = await patchProductInFirestore(id, body);
+    return NextResponse.json({ success: true, product });
   } catch (error) {
-    console.error('[ADMIN PATCH PRODUCT]', error);
+    console.error('[PATCH /api/admin/products/[id]]', error);
     return NextResponse.json({ error: 'Failed to update product' }, { status: 500 });
   }
 }
 
 export async function DELETE(
-  req: Request,
+  _req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
@@ -35,14 +32,10 @@ export async function DELETE(
       return NextResponse.json({ error: 'Product ID required' }, { status: 400 });
     }
 
-    // TODO: Delete from Supabase + Firestore dual-write
-    // const supabase = getSupabaseAdmin();
-    // await supabase.from('products').delete().eq('id', id);
-    // await deleteFirestoreProduct(id);
-
+    await deleteProductFromFirestore(id);
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error('[ADMIN DELETE PRODUCT]', error);
+    console.error('[DELETE /api/admin/products/[id]]', error);
     return NextResponse.json({ error: 'Failed to delete product' }, { status: 500 });
   }
 }

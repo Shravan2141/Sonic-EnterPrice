@@ -20,7 +20,7 @@ This document contains the developer technical specification, infrastructure rul
 | **Connection Pooler** | Supabase PgBouncer (Port `6543`) | Transaction pooling to prevent connection exhaustion |
 | **Rate Limiting & Locks** | Upstash Redis | Sliding-window IP rate limiter & atomic `DECR` stock locks |
 | **Queue Buffer** | Upstash QStash | Asynchronous webhook queue for payment bursts |
-| **Master Storage** | Cloudflare R2 | Master high-res product image storage ($0 egress bandwidth) |
+| **Master Storage & CDN** | Cloudinary | Direct image CDN & media asset management |
 | **Dynamic Image CDN** | Cloudinary | On-the-fly fetch URL engine with WebP/AVIF format optimization |
 | **Payment Gateway** | Razorpay API | Encrypted checkout orders & HMAC-SHA256 signature verification |
 

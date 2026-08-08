@@ -1,7 +1,7 @@
-import { MOCK_PRODUCTS, MOCK_CATEGORIES } from '@/lib/db/firestore';
+import { getAllProducts, getAllCategories } from '@/lib/db/firestore';
 import HardwareDivisionsClient from './HardwareDivisionsClient';
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata = {
   title: 'Hardware Divisions Catalog — Sonic Enterprise',
@@ -9,8 +9,10 @@ export const metadata = {
 };
 
 export default async function HardwareDivisionsPage() {
-  const products = MOCK_PRODUCTS;
-  const categories = MOCK_CATEGORIES;
+  const [products, categories] = await Promise.all([
+    getAllProducts(),
+    getAllCategories(),
+  ]);
 
   return <HardwareDivisionsClient initialProducts={products} categories={categories} />;
 }
