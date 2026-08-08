@@ -1,0 +1,54 @@
+/* ================================================================
+   SONIC ENTERPRISE — Ultra-Minimalist Monochrome Dark Theme
+   ================================================================ */
+
+:root:not([data-theme="light"]):not(.light),
+:root[data-theme="dark"],
+.dark {
+  /* ── Brand Palette (High-Contrast Platinum & Jet Black) ── */
+  --brand-primary:       #FFFFFF;   /* Pure Titanium White */
+  --brand-primary-light: #F8FAFC;   /* Platinum Silver */
+  --brand-primary-dark:  #E2E8F0;   /* Steel Silver */
+
+  /* Glows & Borders */
+  --brand-glow:          rgba(255, 255, 255, 0.15);
+  --brand-glow-strong:   rgba(255, 255, 255, 0.30);
+  --brand-border:        rgba(255, 255, 255, 0.25);
+
+  /* ── Backgrounds ── */
+  --bg-base:        #000000;   /* Pure Jet Black */
+  --bg-secondary:   #09090B;
+  --bg-tertiary:    #121215;
+  --bg-card:        rgba(18, 18, 22, 0.85);
+  --bg-card-hover:  rgba(28, 28, 35, 0.95);
+  --bg-elevated:    rgba(24, 24, 30, 0.90);
+  --bg-overlay:     rgba(0, 0, 0, 0.85);
+  --bg-input:       rgba(18, 18, 24, 0.85);
+
+  /* ── Text ── */
+  --text-primary:   #FFFFFF;
+  --text-secondary: #CBD5E1;
+  --text-muted:     #94A3B8;
+  --text-subtle:    #64748B;
+
+  /* ── Borders ── */
+  --border-default: rgba(255, 255, 255, 0.12);
+  --border-strong:  rgba(255, 255, 255, 0.22);
+  --border-subtle:  rgba(255, 255, 255, 0.08);
+
+  /* ── Surface ── */
+  --surface:          rgba(18, 18, 22, 0.85);
+  --surface-elevated: rgba(28, 28, 35, 0.95);
+
+  /* ── Nav / Drawer ── */
+  --nav-bg:        rgba(0, 0, 0, 0.92);
+  --drawer-bg:     rgba(10, 10, 12, 0.98);
+  --drawer-border: rgba(255, 255, 255, 0.15);
+
+  /* ── Scrollbar ── */
+  --scrollbar-track:       #000000;
+  --scrollbar-thumb:       #27272A;
+  --scrollbar-thumb-hover: #52525B;
+
+  color-scheme: dark;
+}

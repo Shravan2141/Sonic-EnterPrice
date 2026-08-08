@@ -1,0 +1,53 @@
+/* ================================================================
+   SONIC ENTERPRISE — Crisp High-Contrast Premium Light Theme
+   ================================================================ */
+
+:root[data-theme="light"],
+.light {
+  /* ── Brand Palette (Jet Black & Pure Platinum) ── */
+  --brand-primary:       #0F172A;   /* Deep Slate Black */
+  --brand-primary-light: #1E293B;   /* Charcoal Slate */
+  --brand-primary-dark:  #020617;   /* Obsidian */
+
+  /* Glows & Borders */
+  --brand-glow:          rgba(15, 23, 42, 0.06);
+  --brand-glow-strong:   rgba(15, 23, 42, 0.15);
+  --brand-border:        rgba(15, 23, 42, 0.20);
+
+  /* ── Backgrounds ── */
+  --bg-base:        #F8FAFC;   /* Crisp off-white canvas */
+  --bg-secondary:   #FFFFFF;
+  --bg-tertiary:    #F1F5F9;
+  --bg-card:        #FFFFFF;
+  --bg-card-hover:  #FFFFFF;
+  --bg-elevated:    #FFFFFF;
+  --bg-overlay:     rgba(15, 23, 42, 0.55);
+  --bg-input:       #FFFFFF;
+
+  /* ── Text ── */
+  --text-primary:   #0F172A;   /* Deep Obsidian Slate */
+  --text-secondary: #334155;   /* Rich Charcoal */
+  --text-muted:     #64748B;   /* Steel Gray */
+  --text-subtle:    #94A3B8;   /* Light Slate */
+
+  /* ── Borders ── */
+  --border-default: #E2E8F0;
+  --border-strong:  #CBD5E1;
+  --border-subtle:  #F1F5F9;
+
+  /* ── Surface ── */
+  --surface:          #FFFFFF;
+  --surface-elevated: #FFFFFF;
+
+  /* ── Nav / Drawer ── */
+  --nav-bg:        rgba(255, 255, 255, 0.90);
+  --drawer-bg:     #FFFFFF;
+  --drawer-border: #E2E8F0;
+
+  /* ── Scrollbar ── */
+  --scrollbar-track:       #F8FAFC;
+  --scrollbar-thumb:       #CBD5E1;
+  --scrollbar-thumb-hover: #94A3B8;
+
+  color-scheme: light;
+}

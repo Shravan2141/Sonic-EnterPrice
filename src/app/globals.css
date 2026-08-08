@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+@import "../styles/themes/dark.css";
+@import "../styles/themes/light.css";
+@import "../styles/components.css";
+
+/* ============================================================
+   VELA.ROUGE / SONIC ENTERPRISE — Master Design System
+   Theme tokens split into /styles/themes/dark.css and light.css
+   Component utilities split into /styles/components.css
+   ============================================================ */
